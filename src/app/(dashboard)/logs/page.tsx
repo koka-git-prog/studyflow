@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: `学習記録 | ${APP_NAME}`,
 };
 
+const RECENT_LOGS_PREVIEW_LIMIT = 3;
+
 /**
  * 学習記録画面（/logs）
  */
@@ -27,15 +29,15 @@ export default async function LogsPage() {
 
   const todayJst = getJstDateString();
 
-  // 直近の学習履歴（関連タスクタイトルを結合）と、紐づけ候補の未完了タスクを並列取得
+  // 学習履歴（今日の合計時間と総件数の計算用に取得）と、紐づけ候補の未完了タスクを並列取得
   const [logsResult, tasksResult] = await Promise.all([
     supabase
       .from("study_logs")
-      .select("*, tasks(id, title)")
+      .select("*, tasks(id, title)", { count: "exact" })
       .eq("user_id", user.id)
       .order("studied_on", { ascending: false })
       .order("created_at", { ascending: false })
-      .limit(100),
+      .limit(200),
     supabase
       .from("tasks")
       .select("id, title, subject")
@@ -53,7 +55,15 @@ export default async function LogsPage() {
     console.error("[logs/page] failed to fetch tasks:", tasksResult.error.message);
   }
 
-  const logs = (logsResult.data ?? []) as StudyLogWithTask[];
+  const allLogs = (logsResult.data ?? []) as StudyLogWithTask[];
+  const recentLogs = allLogs.slice(0, RECENT_LOGS_PREVIEW_LIMIT);
+  const totalCount =
+    typeof logsResult.count === "number" ? logsResult.count : allLogs.length;
+
+  const todayTotalMinutes = allLogs
+    .filter((log) => log.studied_on === todayJst)
+    .reduce((sum, log) => sum + log.duration_minutes, 0);
+
   const incompleteTasks = tasksResult.data ?? [];
 
   return (
@@ -70,7 +80,13 @@ export default async function LogsPage() {
         defaultStudiedOn={todayJst}
       />
 
-      <LogList logs={logs} todayDateStr={todayJst} />
+      <LogList
+        logs={recentLogs}
+        todayDateStr={todayJst}
+        todayTotalMinutes={todayTotalMinutes}
+        totalCount={totalCount}
+        showAllHistoryLink={allLogs.length > 0}
+      />
     </div>
   );
 }

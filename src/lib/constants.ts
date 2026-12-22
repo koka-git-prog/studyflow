@@ -52,3 +52,20 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   in_progress: "進行中",
   done: "完了",
 };
+
+/**
+ * プロフィールアバター画像の設定定数
+ */
+export const AVATAR_BUCKET_NAME = "avatars";
+export const AVATAR_MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+export const AVATAR_ALLOWED_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
+
+/**
+ * 質問・お問い合わせフォーム URL（Google フォーム等を環境変数で設定）
+ */
+export const CONTACT_FORM_URL =
+  process.env.NEXT_PUBLIC_CONTACT_FORM_URL?.trim() ?? "";

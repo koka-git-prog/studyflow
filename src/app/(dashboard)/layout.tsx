@@ -4,20 +4,18 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { createClient } from "@/lib/supabase/server";
 
-
-interface DashboardLayoutProps {
-  children: ReactNode;
-}
+export const dynamic = "force-dynamic";
 
 /**
- * 認証必須エリアの共通レイアウト
- * Middleware に加え、サーバーコンポーネント側でも getUser() で多層認証チェックを行う
+ * 認証後ダッシュボード領域の共通レイアウト
+ * セッション検証・プロフィール情報（表示名・アバターURL）取得を行い、AppShell を描画する
  */
 export default async function DashboardLayout({
   children,
-}: DashboardLayoutProps) {
+}: {
+  children: ReactNode;
+}) {
   const supabase = await createClient();
-
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -26,17 +24,28 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
-    .select("display_name")
+    .select("display_name, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
-  const fallbackName = user.email ? user.email.split("@")[0] : "ユーザー";
-  const displayName = profile?.display_name?.trim() || fallbackName;
+  if (error) {
+    console.error("[dashboard/layout] Failed to fetch profile:", error.message);
+  }
+
+  const userDisplayName =
+    profile?.display_name?.trim() ||
+    (user.email ? user.email.split("@")[0] : "ユーザー");
+  const userEmail = user.email ?? "";
+  const userAvatarUrl = profile?.avatar_url ?? null;
 
   return (
-    <AppShell userDisplayName={displayName} userEmail={user.email ?? ""}>
+    <AppShell
+      userDisplayName={userDisplayName}
+      userEmail={userEmail}
+      userAvatarUrl={userAvatarUrl}
+    >
       {children}
     </AppShell>
   );

@@ -143,23 +143,23 @@ export function AdviceGenerator({
       {/* ページヘッダー＆残り回数バッジ */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             AI学習コーチ
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-base">
             未完了タスク（現在 {incompleteTaskCount}件）と直近7日間の学習記録から、今日やるべき優先順位を提案します。
           </p>
         </div>
 
         <Badge
           variant="outline"
-          className={`w-fit px-3 py-1 text-xs font-semibold ${
+          className={`w-fit px-3.5 py-1.5 text-xs font-semibold sm:text-sm ${
             hasRemainingQuota
               ? "border-indigo-200 bg-indigo-50 text-indigo-700"
               : "border-slate-300 bg-slate-100 text-slate-600"
           }`}
         >
-          <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+          <Sparkles className="mr-1.5 h-4 w-4" />
           本日の残り回数: {remainingCount} / {AI_DAILY_LIMIT}回
         </Badge>
       </div>
@@ -167,29 +167,31 @@ export function AdviceGenerator({
       {/* 作戦作成フォームカード */}
       <Card className="border-slate-200 bg-white">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg">今日の作戦を立てる</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
+            今日の作戦を立てる
+          </CardTitle>
+          <CardDescription className="text-sm leading-relaxed text-slate-600">
             今日確保できそうな勉強時間を選ぶと、その時間内に収まる現実的な配分を提案します（未指定でも作成できます）。
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-6">
           {/* 未完了タスク0件時のオンボーディング誘導 */}
           {!hasIncompleteTasks ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-1">
-                  <p className="flex items-center gap-1.5 text-sm font-bold text-amber-950">
+                <div className="space-y-1.5">
+                  <p className="flex items-center gap-1.5 text-base font-bold text-amber-950">
                     <CheckSquare className="h-4 w-4 text-amber-600" />
                     まずは未完了タスクを1件以上登録しましょう
                   </p>
-                  <p className="text-xs leading-relaxed text-amber-900">
+                  <p className="text-sm leading-relaxed text-amber-900">
                     AIが優先順位を分析するために、レポートの締切や試験勉強などのタスクが必要です。
                   </p>
                 </div>
                 <Link
                   href="/tasks"
-                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-indigo-600 px-3 text-xs font-medium text-white transition-colors hover:bg-indigo-700"
+                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-indigo-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
                 >
                   タスクを登録する
                   <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -199,12 +201,12 @@ export function AdviceGenerator({
           ) : null}
 
           {/* 今日使える勉強時間セレクタ */}
-          <div className="space-y-2">
-            <label className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
+          <div className="space-y-2.5">
+            <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 sm:text-base">
               <Clock className="h-4 w-4 text-slate-500" />
               今日使える勉強時間（任意）
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               <Button
                 type="button"
                 variant={selectedMinutes === null ? "default" : "outline"}
@@ -213,8 +215,8 @@ export function AdviceGenerator({
                 onClick={() => setSelectedMinutes(null)}
                 className={
                   selectedMinutes === null
-                    ? "bg-indigo-600 text-white hover:bg-indigo-700"
-                    : ""
+                    ? "bg-indigo-600 text-sm text-white hover:bg-indigo-700"
+                    : "text-sm"
                 }
               >
                 指定なし（おまかせ）
@@ -232,8 +234,8 @@ export function AdviceGenerator({
                     onClick={() => setSelectedMinutes(minutes)}
                     className={
                       isSelected
-                        ? "bg-indigo-600 text-white hover:bg-indigo-700"
-                        : ""
+                        ? "bg-indigo-600 text-sm text-white hover:bg-indigo-700"
+                        : "text-sm"
                     }
                   >
                     {formatDurationMinutes(minutes)}
@@ -247,7 +249,7 @@ export function AdviceGenerator({
           {errorMessage ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMessage}</span>
@@ -255,13 +257,13 @@ export function AdviceGenerator({
           ) : null}
 
           {/* 実行ボタン */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <Button
               type="button"
               size="lg"
               disabled={!canGenerate}
               onClick={handleGenerate}
-              className="w-full bg-indigo-600 font-semibold text-white hover:bg-indigo-700 sm:w-auto"
+              className="w-full bg-indigo-600 text-base font-semibold text-white hover:bg-indigo-700 sm:w-auto"
             >
               {isGenerating ? (
                 <>
@@ -277,11 +279,11 @@ export function AdviceGenerator({
             </Button>
 
             {!hasRemainingQuota ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 本日の生成上限（1日{AI_DAILY_LIMIT}回）に達しました。毎日0時に回数がリセットされます。
               </p>
             ) : (
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 ※ 1日{AI_DAILY_LIMIT}回まで無料で生成できます（あと{remainingCount}回利用可能）。
               </p>
             )}
@@ -293,7 +295,7 @@ export function AdviceGenerator({
       {isGenerating ? (
         <Card className="border-indigo-200 bg-white">
           <CardHeader className="space-y-2 pb-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-indigo-700">
+            <div className="flex items-center gap-2 text-base font-semibold text-indigo-700">
               <Loader2 className="h-4 w-4 animate-spin" />
               未完了タスクと直近7日間の学習記録を分析しています...
             </div>
@@ -322,10 +324,10 @@ export function AdviceGenerator({
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
               <Sparkles className="h-6 w-6" />
             </div>
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-base font-semibold text-slate-900">
               まだAIアドバイスは作成されていません
             </p>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+            <p className="mt-1.5 max-w-md text-sm leading-relaxed text-slate-500">
               上の「今日の優先プランを作成する」ボタンを押すと、締切の緊急度と直近の学習ペースをもとに「最初の5分でやるべきこと」まで提案します。
             </p>
           </CardContent>

@@ -78,7 +78,7 @@ function DueUrgencyIcon({ urgency }: { urgency: DueDateUrgency }) {
 }
 
 /**
- * 個別タスクカード（完了チェック・進行中切替・期限バッジ・編集・削除確認）
+ * 個別タスクカード（完了チェック確認・進行中切替・期限バッジ・編集・削除確認）
  */
 export function TaskItem({
   task,
@@ -89,6 +89,7 @@ export function TaskItem({
   const router = useRouter();
   const [isStatusPending, startStatusTransition] = useTransition();
   const [isDeletePending, startDeleteTransition] = useTransition();
+  const [isCompleteDialogOpen, setIsCompleteDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const isDone = task.status === "done";
@@ -113,6 +114,11 @@ export function TaskItem({
       onTaskUpdated(result.data);
       router.refresh();
     });
+  }
+
+  function handleConfirmComplete() {
+    setIsCompleteDialogOpen(false);
+    handleChangeStatus("done");
   }
 
   function handleConfirmDelete() {
@@ -149,7 +155,11 @@ export function TaskItem({
               disabled={isStatusPending || isDeletePending}
               onCheckedChange={(checked) => {
                 const nextChecked = Boolean(checked);
-                handleChangeStatus(nextChecked ? "done" : "todo");
+                if (nextChecked) {
+                  setIsCompleteDialogOpen(true);
+                } else {
+                  handleChangeStatus("todo");
+                }
               }}
               aria-label={`${task.title}を${isDone ? "未完了に戻す" : "完了にする"}`}
               className="h-5 w-5"
@@ -286,6 +296,36 @@ export function TaskItem({
           </div>
         </div>
       </div>
+
+      {/* 完了確認ダイアログ */}
+      <AlertDialog
+        open={isCompleteDialogOpen}
+        onOpenChange={setIsCompleteDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>このタスクを完了にしますか？</AlertDialogTitle>
+            <AlertDialogDescription>
+              「{task.title}」を完了済みに移動します。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isStatusPending}>
+              キャンセル
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isStatusPending}
+              onClick={(event) => {
+                event.preventDefault();
+                handleConfirmComplete();
+              }}
+              className="bg-indigo-600 text-white hover:bg-indigo-700"
+            >
+              このタスクを完了する
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* 削除確認ダイアログ */}
       <AlertDialog

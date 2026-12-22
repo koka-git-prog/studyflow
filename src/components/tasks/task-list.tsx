@@ -33,7 +33,7 @@ type TaskTabFilter = "incomplete" | "completed";
 const ALL_SUBJECTS_VALUE = "__all__";
 
 /**
- * 未完了タスクのソート（締切昇順・締切なしは末尾 → 進行中優先 → 作成日時降順）
+ * 未完了タスクのソート（締切日の昇順 → 締切なしは末尾 → 進行中優先 → 作成日時降順）
  */
 function compareIncompleteTasks(a: Task, b: Task): number {
   if (a.due_date && b.due_date) {
@@ -185,7 +185,7 @@ export function TaskList({ initialTasks }: TaskListProps) {
         </Button>
       </div>
 
-      {/* タブ＆科目フィルタ */}
+      {/* タブ・科目フィルタ */}
       <Tabs
         value={activeTab}
         onValueChange={(value) => setActiveTab(value as TaskTabFilter)}
@@ -213,7 +213,11 @@ export function TaskList({ initialTasks }: TaskListProps) {
                 }}
               >
                 <SelectTrigger className="w-full bg-white sm:w-48">
-                  <SelectValue placeholder="科目で絞り込み" />
+                  <SelectValue>
+                    {effectiveSubject === ALL_SUBJECTS_VALUE
+                      ? "すべての科目"
+                      : effectiveSubject}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={ALL_SUBJECTS_VALUE}>

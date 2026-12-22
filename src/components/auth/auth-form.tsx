@@ -228,7 +228,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
         </Button>
       </CardContent>
 
-      <CardFooter className="justify-center border-t border-slate-100 pt-4 text-sm text-slate-600">
+      <CardFooter className="flex-col items-center gap-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
         {isSignup ? (
           <p>
             すでにアカウントをお持ちですか？{" "}
@@ -250,6 +250,19 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
             </Link>
           </p>
         )}
+
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-slate-500">
+          <Link href="/terms" className="hover:text-slate-800 hover:underline">
+            利用規約
+          </Link>
+          <span aria-hidden="true">・</span>
+          <Link
+            href="/privacy"
+            className="hover:text-slate-800 hover:underline"
+          >
+            プライバシーポリシー
+          </Link>
+        </div>
       </CardFooter>
     </Card>
   );

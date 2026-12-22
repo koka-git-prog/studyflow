@@ -141,7 +141,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* ヘッダー挨拶＆クイックアクション導線 */}
+      {/* ヘッダー挨拶・クイックアクション導線 */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -276,9 +276,6 @@ export default async function DashboardPage() {
                     </Badge>
                   )}
               </div>
-              <CardDescription className="text-slate-600">
-                現在のタスクと学習履歴をもとに生成された優先アクションです。
-              </CardDescription>
             </div>
 
             <Link

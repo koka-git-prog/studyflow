@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -57,12 +56,13 @@ export function QuickLogForm({
   const [memo, setMemo] = useState<string>("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-const numericDuration = Number(durationMinutes);
-const selectedTask = incompleteTasks.find(
-  (task) => task.id === selectedTaskId
-);
+  const numericDuration = Number(durationMinutes);
+  const selectedTask = incompleteTasks.find(
+    (task) => task.id === selectedTaskId
+  );
+
   /**
-   * 関連タスク変更時に、そのタスクの科目名を自動反映する
+   * 行ったタスク変更時に、そのタスクの科目名を自動反映する
    */
   const handleTaskChange = (value: string | null) => {
     if (!value) return;
@@ -111,9 +111,6 @@ const selectedTask = incompleteTasks.find(
           <Clock className="h-5 w-5 text-primary" />
           <CardTitle className="text-lg">クイック学習記録</CardTitle>
         </div>
-        <CardDescription>
-          時間プリセットを選んで最短3タップで学習履歴を保存できます。
-        </CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -164,39 +161,36 @@ const selectedTask = incompleteTasks.find(
             )}
           </div>
 
-          {/* 2. 関連タスク（任意・選択時に科目を自動入力） */}
-<div className="space-y-2">
-  <Label htmlFor="relatedTask">関連タスク（任意）</Label>
-  <Select
-    value={selectedTaskId}
-    onValueChange={handleTaskChange}
-    disabled={isPending}
-  >
-    <SelectTrigger id="relatedTask" className="w-full">
-      <SelectValue>
-        {selectedTask
-          ? `[${selectedTask.subject}] ${selectedTask.title}`
-          : "（指定なし・タスクに紐づけない）"}
-      </SelectValue>
-    </SelectTrigger>
-    <SelectContent>
-      <SelectItem value={NO_TASK_VALUE}>
-        （指定なし・タスクに紐づけない）
-      </SelectItem>
-      {incompleteTasks.map((task) => (
-        <SelectItem key={task.id} value={task.id}>
-          [{task.subject}] {task.title}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-  <p className="text-xs text-muted-foreground">
-    タスクを選ぶと、そのタスクの科目名が下の「科目」欄に自動で入ります。
-  </p>
-  {fieldErrors.taskId && (
-    <p className="text-xs text-destructive">{fieldErrors.taskId[0]}</p>
-  )}
-</div>
+          {/* 2. 行ったタスク（任意・選択時に科目を自動入力） */}
+          <div className="space-y-2">
+            <Label htmlFor="relatedTask">行ったタスク（任意）</Label>
+            <Select
+              value={selectedTaskId}
+              onValueChange={handleTaskChange}
+              disabled={isPending}
+            >
+              <SelectTrigger id="relatedTask" className="w-full">
+                <SelectValue>
+                  {selectedTask
+                    ? `[${selectedTask.subject}] ${selectedTask.title}`
+                    : "（指定なし・タスクに紐づけない）"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_TASK_VALUE}>
+                  （指定なし・タスクに紐づけない）
+                </SelectItem>
+                {incompleteTasks.map((task) => (
+                  <SelectItem key={task.id} value={task.id}>
+                    [{task.subject}] {task.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldErrors.taskId && (
+              <p className="text-xs text-destructive">{fieldErrors.taskId[0]}</p>
+            )}
+          </div>
 
           {/* 3. 科目 & 学習日 */}
           <div className="grid gap-4 sm:grid-cols-2">
